@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vault Claude — OVERNIGHT_02</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            bg: '#0b0c10',
+            surface: '#11131a',
+            panel: '#151822',
+            border: '#232736',
+            accent: '#7c5cff',
+            accentHover: '#9075ff',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #0b0c10;
+      color: #e6e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #262b3d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #373f59; }
+
+    /* Markdown preview styling */
+    .md-preview h1 { font-size: 1.65rem; font-weight: 700; margin: 1.1rem 0 0.6rem; color: #f8fafc; border-bottom: 1px solid #232736; padding-bottom: 0.35rem; }
+    .md-preview h2 { font-size: 1.3rem; font-weight: 600; margin: 1.1rem 0 0.5rem; color: #e2e8f0; }
+    .md-preview h3 { font-size: 1.05rem; font-weight: 600; margin: 0.9rem 0 0.4rem; color: #cbd5e1; }
+    .md-preview p { margin: 0.55rem 0; line-height: 1.65; color: #cbd5e1; font-size: 0.93rem; }
+    .md-preview ul, .md-preview ol { margin: 0.5rem 0 0.7rem 1.4rem; color: #cbd5e1; font-size: 0.93rem; }
+    .md-preview ul { list-style-type: disc; }
+    .md-preview ol { list-style-type: decimal; }
+    .md-preview li { margin: 0.25rem 0; line-height: 1.55; }
+    .md-preview blockquote {
+      border-left: 3px solid #7c5cff;
+      background: rgba(124, 92, 255, 0.08);
+      padding: 0.5rem 0.9rem;
+      margin: 0.7rem 0;
+      border-radius: 0 8px 8px 0;
+      color: #cbd5e1;
+      font-style: italic;
+    }
+    .md-preview code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      background: #1d2130;
+      color: #c4b5fd;
+      padding: 0.14rem 0.4rem;
+      border-radius: 5px;
+      border: 1px solid #2b3145;
+    }
+    .md-preview .code-block-wrap {
+      position: relative;
+      margin: 0.8rem 0;
+      background: #0d0f15;
+      border: 1px solid #232736;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .md-preview .code-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 0.7rem;
+      background: #151822;
+      border-bottom: 1px solid #232736;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .md-preview pre {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .md-preview table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8rem 0;
+      font-size: 0.86rem;
+    }
+    .md-preview th, .md-preview td {
+      border: 1px solid #262b3d;
+      padding: 0.45rem 0.7rem;
+      text-align: left;
+    }
+    .md-preview th {
+      background: #171a26;
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+    .md-preview a { color: #a78bfa; text-decoration: underline; }
+    .md-preview hr { border: none; border-top: 1px solid #232736; margin: 1.1rem 0; }
+
+    /* Simple syntax highlighting tokens */
+    .tok-com { color: #64748b; font-style: italic; }
+    .tok-str { color: #86efac; }
+    .tok-key { color: #c4b5fd; font-weight: 500; }
+    .tok-num { color: #fda4af; }
+
+    /* Drag-over states */
+    .drop-active {
+      outline: 2px dashed #7c5cff;
+      outline-offset: -3px;
+      background: rgba(124, 92, 255, 0.12) !important;
+    }
+    .folder-drop-over {
+      background: rgba(124, 92, 255, 0.22) !important;
+      border-color: #7c5cff !important;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-in { animation: fadeSlide 0.2s ease-out; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-bg text-slate-100 select-none">
+
+  <!-- Top Bar -->
+  <header class="h-12 shrink-0 flex items-center justify-between px-3 sm:px-4 bg-surface border-b border-border z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btnToggleSidebar" class="lg:hidden p-1.5 rounded-lg hover:bg-white/5 text-slate-300" title="Menu dossiers">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-900/40 shrink-0">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+      </div>
+      <div class="truncate">
+        <span class="font-semibold tracking-tight text-sm sm:text-base text-white">Vault Claude — OVERNIGHT_02</span>
+        <span class="hidden sm:inline text-xs text-slate-500 ml-2">Bibliothèque locale &bull; Artefacts</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btnExportDB" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-panel hover:bg-white/10 border border-border text-slate-300 flex items-center gap-1.5 transition" title="Exporter toute la base en JSON">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+        <span class="hidden sm:inline">Exporter Backup (JSON)</span>
+      </button>
+      <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-panel hover:bg-white/10 border border-border text-slate-300 flex items-center gap-1.5 cursor-pointer transition" title="Importer une sauvegarde JSON">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+        <span class="hidden sm:inline">Importer Backup (JSON)</span>
+        <input id="inputRestoreDB" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+      <button id="btnNewArtifactTop" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent hover:bg-accentHover text-white shadow shadow-violet-900/40 flex items-center gap-1 transition">
+        <span>+</span><span class="hidden sm:inline">Nouvel artefact</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Workspace -->
+  <div id="workspace" class="flex-1 flex min-h-0 relative">
+
+    <!-- Mobile sidebar backdrop -->
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-black/60 z-30 lg:hidden"></div>
+
+    <!-- Column 1: Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-surface border-r border-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-3 border-b border-border/70 flex items-center justify-between lg:hidden">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Navigation</span>
+        <button id="btnCloseSidebar" class="p-1 text-slate-400 hover:text-white">&times;</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-2.5 space-y-5">
+        <!-- Quick Filters -->
+        <div>
+          <div class="px-2 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Vues rapides</div>
+          <nav class="space-y-0.5">
+            <button data-nav="all" class="nav-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+                Tous les artefacts
+              </span>
+              <span id="countAll" class="text-[11px] text-slate-500">0</span>
+            </button>
+            <button data-nav="favorites" class="nav-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+                Favoris
+              </span>
+              <span id="countFav" class="text-[11px] text-slate-500">0</span>
+            </button>
+            <button data-nav="recent" class="nav-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Récents (7j)
+              </span>
+              <span id="countRecent" class="text-[11px] text-slate-500">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Folders Tree -->
+        <div>
+          <div class="px-2 mb-1.5 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Dossiers</span>
+            <button id="btnAddFolder" class="p-0.5 rounded hover:bg-white/10 text-slate-400 hover:text-white transition" title="Nouveau dossier">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            </button>
+          </div>
+          <div id="folderTree" class="space-y-0.5"></div>
+        </div>
+
+        <!-- Filter by Type -->
+        <div>
+          <div class="px-2 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Filtrer par type</div>
+          <div id="typeFilters" class="flex flex-wrap gap-1.5 px-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="p-3 border-t border-border text-[11px] text-slate-500 flex items-center justify-between">
+        <span>localStorage actif</span>
+        <span id="storageSize">0 Ko</span>
+      </div>
+    </aside>
+
+    <!-- Column 2: Artifacts List -->
+    <section id="listColumn" class="w-full md:w-80 lg:w-80 xl:w-96 shrink-0 bg-bg border-r border-border flex flex-col min-h-0">
+      <div class="p-2.5 border-b border-border space-y-2">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input id="searchInput" type="text" placeholder="Rechercher titre, contenu, tag..." class="w-full pl-8 pr-3 py-1.5 bg-surface border border-border rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-accent select-text" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <select id="sortSelect" class="bg-surface border border-border rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-accent">
+            <option value="updated">Plus récents</option>
+            <option value="title">Titre A–Z</option>
+            <option value="type">Type</option>
+          </select>
+          <div class="flex items-center gap-1.5">
+            <label class="px-2 py-1 rounded-lg bg-surface hover:bg-white/10 border border-border text-[11px] text-slate-300 cursor-pointer transition" title="Importer des fichiers (.md, .sh, .yml, .yaml, .py, .html, .json, .txt)">
+              Importer des fichiers
+              <input id="inputImportFiles" type="file" multiple accept=".md,.markdown,.txt,.html,.htm,.json,.py,.sh,.bash,.yml,.yaml,.js,.ts,.css,.sql,.xml" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drop zone banner hint -->
+      <div id="listHeaderInfo" class="px-3 py-1.5 text-[11px] text-slate-500 border-b border-border/50 flex items-center justify-between bg-surface/40">
+        <span id="currentViewLabel" class="truncate font-medium text-slate-400">Tous les artefacts</span>
+        <span id="visibleCount">0</span>
+      </div>
+
+      <div id="artifactList" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
+    </section>
+
+    <!-- Column 3: Editor & Preview -->
+    <main id="editorColumn" class="hidden md:flex flex-1 flex-col min-w-0 min-h-0 bg-panel">
+      <!-- Empty state -->
+      <div id="emptyState" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-500">
+        <div class="w-14 h-14 rounded-2xl bg-surface border border-border flex items-center justify-center mb-4">
+          <svg class="w-7 h-7 text-violet-400/70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+        </div>
+        <h3 class="text-sm font-semibold text-slate-300 mb-1">Aucun artefact sélectionné</h3>
+        <p class="text-xs max-w-xs mb-4">Sélectionne un artefact dans la liste, crée-en un nouveau ou glisse-dépose un fichier directement ici.</p>
+        <button id="btnEmptyNew" class="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accentHover text-white text-xs font-medium">+ Créer un artefact</button>
+      </div>
+
+      <!-- Active Editor -->
+      <div id="editorContainer" class="hidden flex-1 flex flex-col min-h-0">
+        <!-- Toolbar -->
+        <div class="p-2.5 border-b border-border bg-surface/80 space-y-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <button id="btnBackToList" class="md:hidden p-1.5 rounded-lg bg-panel border border-border text-slate-300" title="Retour à la liste">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <input id="editTitle" type="text" placeholder="Titre de l'artefact" class="flex-1 min-w-0 bg-transparent text-sm sm:text-base font-semibold text-white placeholder-slate-500 focus:outline-none border-b border-transparent focus:border-accent pb-0.5 select-text" />
+            <button id="btnToggleFav" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 transition" title="Ajouter aux favoris">
+              <svg id="favIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- Meta controls -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="editFolder" class="bg-panel border border-border rounded-md px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-accent"></select>
+              <select id="editType" class="bg-panel border border-border rounded-md px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-accent">
+                <option value="markdown">Markdown</option>
+                <option value="bash">Bash</option>
+                <option value="yaml">YAML/Sigma</option>
+                <option value="python">Python</option>
+                <option value="html">HTML</option>
+                <option value="json">JSON</option>
+                <option value="text">Autre</option>
+              </select>
+              <div id="tagsContainer" class="flex flex-wrap items-center gap-1"></div>
+              <input id="tagInput" type="text" placeholder="+ tag" class="w-16 focus:w-28 transition-all bg-panel border border-border rounded-md px-1.5 py-0.5 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-accent select-text" />
+            </div>
+
+            <!-- View modes & actions -->
+            <div class="flex items-center gap-1.5">
+              <div class="inline-flex rounded-lg bg-bg p-0.5 border border-border">
+                <button data-mode="edit" class="mode-btn px-2 py-1 rounded-md text-[11px] font-medium transition">Éditeur</button>
+                <button data-mode="split" class="mode-btn hidden sm:inline-block px-2 py-1 rounded-md text-[11px] font-medium transition">Split</button>
+                <button data-mode="preview" class="mode-btn px-2 py-1 rounded-md text-[11px] font-medium transition">Aperçu</button>
+              </div>
+              <button id="btnCopy" class="p-1.5 rounded-lg bg-panel hover:bg-white/10 border border-border text-slate-300" title="Copier le contenu">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+              </button>
+              <button id="btnDownload" class="p-1.5 rounded-lg bg-panel hover:bg-white/10 border border-border text-slate-300" title="Télécharger le fichier">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              </button>
+              <button id="btnDuplicate" class="p-1.5 rounded-lg bg-panel hover:bg-white/10 border border-border text-slate-300" title="Dupliquer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 8.25V6a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 6v8.25A2.25 2.25 0 006 16.5h2.25m8.25-8.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-7.5A2.25 2.25 0 018.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 00-2.25 2.25v6"/></svg>
+              </button>
+              <button id="btnDelete" class="p-1.5 rounded-lg bg-panel hover:bg-rose-500/20 border border-border hover:border-rose-500/40 text-slate-400 hover:text-rose-400" title="Supprimer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editor / Preview Panes -->
+        <div id="panesWrap" class="flex-1 flex min-h-0 overflow-hidden">
+          <div id="editorPane" class="flex-1 min-w-0 min-h-0 flex flex-col border-r border-border">
+            <textarea id="editContent" spellcheck="false" placeholder="Colle ou écris ton artefact ici (Markdown, code, HTML, YAML, notes...)" class="flex-1 w-full h-full bg-[#0e1017] text-slate-200 font-mono text-[13px] leading-relaxed p-4 focus:outline-none resize-none select-text"></textarea>
+          </div>
+          <div id="previewPane" class="flex-1 min-w-0 min-h-0 overflow-y-auto bg-[#0f1119] p-4 sm:p-6 select-text">
+            <div id="previewContent" class="max-w-4xl mx-auto"></div>
+          </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="h-7 shrink-0 px-3 bg-surface border-t border-border flex items-center justify-between text-[11px] text-slate-500">
+          <span id="statusSaved">Enregistré automatiquement</span>
+          <span id="statusMeta">0 car. &bull; 0 lignes</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Custom Modal (Folder Create/Rename or Delete confirm) -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-surface border border-border rounded-xl shadow-2xl p-4 space-y-3">
+      <h3 id="modalTitle" class="text-sm font-semibold text-white">Action</h3>
+      <div id="modalBody" class="space-y-2.5 text-xs text-slate-300"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modalCancel" class="px-3 py-1.5 rounded-lg bg-panel hover:bg-white/10 border border-border text-xs text-slate-300">Annuler</button>
+        <button id="modalConfirm" class="px-3 py-1.5 rounded-lg bg-accent hover:bg-accentHover text-xs font-semibold text-white">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'vault_claude_db_v1';
+
+      const TYPE_META = {
+        markdown: { label: 'Markdown',   ext: 'md',   badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30' },
+        bash:     { label: 'Bash',       ext: 'sh',   badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30' },
+        yaml:     { label: 'YAML/Sigma', ext: 'yml',  badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+        python:   { label: 'Python',     ext: 'py',   badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+        html:     { label: 'HTML',       ext: 'html', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30' },
+        json:     { label: 'JSON',       ext: 'json', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+        text:     { label: 'Autre',      ext: 'txt',  badge: 'bg-slate-500/15 text-slate-300 border-slate-500/30' },
+      };
+
+      const defaultData = () => {
+        const now = Date.now();
+        return {
+          folders: [
+            { id: 'f_overnight', name: 'OVERNIGHT_02', parentId: null, expanded: true },
+            { id: 'f_overnight_mods', name: 'Modules MD', parentId: 'f_overnight', expanded: true },
+            { id: 'f_scripts', name: 'Scripts & Labo', parentId: null, expanded: true },
+            { id: 'f_prompts', name: 'Notes & Prompts', parentId: null, expanded: true },
+          ],
+          artifacts: [
+            {
+              id: 'a_m00',
+              title: 'M00 — Gouvernance OVERNIGHT_02',
+              folderId: 'f_overnight_mods',
+              type: 'markdown',
+              tags: ['overnight_02', 'cyber', 'm00'],
+              favorite: true,
+              createdAt: now - 3600 * 1000 * 4,
+              updatedAt: now - 3600 * 1000 * 2,
+              content: `# M00 — Gouvernance & Méthodologie OVERNIGHT_02
+
+> Cadre strictement **éducatif, défensif et reproductible** en laboratoire isolé.
+
+## 1. Objectifs du module
+- Définir l'arborescence propre du dépôt \`OVERNIGHT_02\`.
+- Isoler les conteneurs et VM sur un réseau interne sans accès Internet non maîtrisé.
+- Vérifier automatiquement chaque script via \`shellcheck\` et des tests de syntaxe.
+
+## 2. Checklist de démarrage
+| Vérification | Outil | État |
+| --- | --- | --- |
+| Syntaxe Bash | \`shellcheck\` | OK |
+| Syntaxe Compose | \`docker compose config\` | OK |
+| Journalisation | \`auditd\` / \`syslog\` | À tester en VM |
+
+## 3. Commande de reprise multi-passes
+\`\`\`bash
+# Continuer vers la passe 2 (M02 Réseaux + M03 Crypto)
+echo "CONTINUE OVERNIGHT_02 — PART 2"
+\`\`\`
+
+- **Rappel** : toujours archiver le ZIP de chaque passe avant d'ouvrir une nouvelle conversation.`
+            },
+            {
+              id: 'a_compose',
+              title: 'docker-compose.lab.yml',
+              folderId: 'f_scripts',
+              type: 'yaml',
+              tags: ['docker', 'labo', 'réseau'],
+              favorite: false,
+              createdAt: now - 3600 * 1000 * 12,
+              updatedAt: now - 3600 * 1000 * 6,
+              content: `# OVERNIGHT_02 — Réseau de labo isolé
+services:
+  lab_target:
+    image: alpine:3.20
+    container_name: overnight02_target
+    command: ["sh", "-c", "sleep infinity"]
+    networks:
+      - lab_internal
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  lab_observer:
+    image: alpine:3.20
+    container_name: overnight02_observer
+    command: ["sh", "-c", "sleep infinity"]
+    networks:
+      - lab_internal
+
+networks:
+  lab_internal:
+    driver: bridge
+    internal: true`
+            },
+            {
+              id: 'a_check_script',
+              title: 'verifier_depot.sh',
+              folderId: 'f_scripts',
+              type: 'bash',
+              tags: ['bash', 'ci', 'qualité'],
+              favorite: false,
+              createdAt: now - 3600 * 1000 * 24,
+              updatedAt: now - 3600 * 1000 * 10,
+              content: `#!/usr/bin/env bash
+set -euo pipefail
+
+# OVERNIGHT_02 — Vérification rapide des fichiers locaux
+echo "[OVERNIGHT_02] Vérification du dépôt..."
+
+if command -v shellcheck >/dev/null 2>&1; then
+  find . -name "*.sh" -exec shellcheck {} +
+  echo "[OK] shellcheck validé."
+else
+  echo "[INFO] shellcheck non installé, contrôle ignoré."
+fi
+
+echo "[OK] Fin du contrôle."`
+            }
+          ]
+        };
+      };
+
+      // State
+      let db = loadDB();
+      let state = {
+        nav: 'all',          // 'all' | 'favorites' | 'recent' | 'folder:<id>'
+        typeFilter: null,    // null or key in TYPE_META
+        search: '',
+        sort: 'updated',
+        selectedId: db.artifacts[0]?.id || null,
+        viewMode: 'split',   // 'edit' | 'split' | 'preview'
+        draggedArtifactId: null,
+      };
+
+      // Elements
+      const el = (id) => document.getElementById(id);
+      const sidebar = el('sidebar');
+      const sidebarBackdrop = el('sidebarBackdrop');
+      const folderTree = el('folderTree');
+      const typeFilters = el('typeFilters');
+      const artifactList = el('artifactList');
+      const searchInput = el('searchInput');
+      const sortSelect = el('sortSelect');
+      const currentViewLabel = el('currentViewLabel');
+      const visibleCount = el('visibleCount');
+      const storageSize = el('storageSize');
+
+      const listColumn = el('listColumn');
+      const editorColumn = el('editorColumn');
+      const emptyState = el('emptyState');
+      const editorContainer = el('editorContainer');
+
+      const editTitle = el('editTitle');
+      const editFolder = el('editFolder');
+      const editType = el('editType');
+      const editContent = el('editContent');
+      const tagsContainer = el('tagsContainer');
+      const tagInput = el('tagInput');
+      const favIcon = el('favIcon');
+      const editorPane = el('editorPane');
+      const previewPane = el('previewPane');
+      const previewContent = el('previewContent');
+      const statusSaved = el('statusSaved');
+      const statusMeta = el('statusMeta');
+
+      // Storage helpers
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultData();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.folders) || !Array.isArray(parsed.artifacts)) {
+            return defaultData();
+          }
+          return parsed;
+        } catch (e) {
+          return defaultData();
+        }
+      }
+
+      function saveDB() {
+        try {
+          const serialized = JSON.stringify(db);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          const kb = (serialized.length / 1024).toFixed(1);
+          storageSize.textContent = `${kb} Ko`;
+        } catch (e) {
+          toast('Erreur de sauvegarde localStorage', 'error');
+        }
+      }
+
+      // Utilities
+      const uid = (prefix) => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toast(message, kind = 'info') {
+        const colors = {
+          info: 'border-violet-500/40 bg-surface text-slate-100',
+          success: 'border-emerald-500/40 bg-surface text-emerald-200',
+          error: 'border-rose-500/40 bg-surface text-rose-200',
+        };
+        const t = document.createElement('div');
+        t.className = `toast-in pointer-events-auto px-3.5 py-2 rounded-lg border text-xs font-medium shadow-xl ${colors[kind] || colors.info}`;
+        t.textContent = message;
+        el('toastContainer').appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = '0';
+          t.style.transition = 'opacity 0.2s';
+          setTimeout(() => t.remove(), 220);
+        }, 2400);
+      }
+
+      function copyText(text, label = 'Copié dans le presse-papiers') {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(label, 'success');
+        } catch (e) {
+          toast('Impossible de copier', 'error');
+        }
+        ta.remove();
+      }
+
+      function formatRelTime(ts) {
+        const diff = Math.floor((Date.now() - ts) / 1000);
+        if (diff < 60) return "À l'instant";
+        if (diff < 3600) return `Il y a ${Math.floor(diff / 60)} min`;
+        if (diff < 86400) return `Il y a ${Math.floor(diff / 3600)} h`;
+        return new Date(ts).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+      }
+
+      function detectTypeFromFilename(name) {
+        const ext = (name.split('.').pop() || '').toLowerCase();
+        if (['md', 'markdown'].includes(ext)) return 'markdown';
+        if (['sh', 'bash', 'zsh'].includes(ext)) return 'bash';
+        if (['yml', 'yaml'].includes(ext)) return 'yaml';
+        if (ext === 'py') return 'python';
+        if (['html', 'htm'].includes(ext)) return 'html';
+        if (ext === 'json') return 'json';
+        return 'text';
+      }
+
+      function getDescendantFolderIds(folderId) {
+        const ids = [folderId];
+        db.folders.forEach(f => {
+          if (f.parentId === folderId) {
+            ids.push(...getDescendantFolderIds(f.id));
+          }
+        });
+        return ids;
+      }
+
+      // Simple syntax highlighter for code blocks
+      function highlightCode(raw, lang = '') {
+        let s = escapeHtml(raw);
+        if (lang === 'json') {
+          s = s.replace(/(&quot;[^&]*&quot;)(\s*:)/g, '<span class="tok-key">$1</span>$2');
+          s = s.replace(/:\s*(&quot;[^&]*&quot;)/g, ': <span class="tok-str">$1</span>');
+          s = s.replace(/\b(true|false|null|\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+          return s;
+        }
+        // Comments
+        s = s.replace(/(^|\n)(\s*(?:#|\/\/).*)/g, '$1<span class="tok-com">$2</span>');
+        // Strings
+        s = s.replace(/(&quot;(?:\\.|[^&])*?&quot;|&#39;(?:\\.|[^&])*?&#39;)/g, '<span class="tok-str">$1</span>');
+        // Keywords
+        s = s.replace(/\b(def|class|function|const|let|var|return|if|elif|else|fi|then|for|while|do|done|import|from|export|set|echo|true|false|null|services|networks|image|command)\b/g, '<span class="tok-key">$1</span>');
+        return s;
+      }
+
+      // Rich Markdown renderer (self-contained)
+      function renderMarkdown(md) {
+        const codeBlocks = [];
+        let text = md.replace(/```([\w+-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = codeBlocks.length;
+          codeBlocks.push({ lang: lang || 'texte', code: code.replace(/\n$/, '') });
+          return `@@CODEBLOCK_${idx}@@`;
+        });
+
+        const inline = (str) => {
+          let s = escapeHtml(str);
+          s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+          s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+          s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+          return s;
+        };
+
+        const lines = text.split('\n');
+        let html = '';
+        let inUl = false;
+        let inOl = false;
+        let inTable = false;
+
+        const closeLists = () => {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+        };
+        const closeTable = () => {
+          if (inTable) { html += '</tbody></table>'; inTable = false; }
+        };
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (!trimmed) {
+            closeLists();
+            closeTable();
+            continue;
+          }
+
+          if (trimmed.startsWith('@@CODEBLOCK_') && trimmed.endsWith('@@')) {
+            closeLists();
+            closeTable();
+            const idx = parseInt(trimmed.replace(/[^0-9]/g, ''), 10);
+            const blk = codeBlocks[idx];
+            if (blk) {
+              html += `<div class="code-block-wrap">
+                <div class="code-block-header">
+                  <span>${escapeHtml(blk.lang)}</span>
+                  <button type="button" class="copy-code-btn px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 text-slate-300 transition" data-code-idx="${idx}">Copier</button>
+                </div>
+                <pre>${highlightCode(blk.code, blk.lang.toLowerCase())}</pre>
+              </div>`;
+            }
+            continue;
+          }
+
+          // Table
+          if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+            closeLists();
+            const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
+            const next = (lines[i + 1] || '').trim();
+            if (!inTable && /^\|?[\s:-]+\|/.test(next)) {
+              html += '<table><thead><tr>' + cells.map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
+              inTable = true;
+              i++; // skip separator
+              continue;
+            }
+            if (inTable) {
+              html += '<tr>' + cells.map(c => `<td>${inline(c)}</td>`).join('') + '</tr>';
+              continue;
+            }
+          } else {
+            closeTable();
+          }
+
+          // Headings
+          if (/^###\s+/.test(trimmed)) { closeLists(); html += `<h3>${inline(trimmed.slice(4))}</h3>`; continue; }
+          if (/^##\s+/.test(trimmed))  { closeLists(); html += `<h2>${inline(trimmed.slice(3))}</h2>`; continue; }
+          if (/^#\s+/.test(trimmed))   { closeLists(); html += `<h1>${inline(trimmed.slice(2))}</h1>`; continue; }
+
+          // HR
+          if (/^(-{3,}|\*{3,})$/.test(trimmed)) { closeLists(); html += '<hr />'; continue; }
+
+          // Blockquote
+          if (trimmed.startsWith('>')) {
+            closeLists();
+            html += `<blockquote>${inline(trimmed.slice(1).trim())}</blockquote>`;
+            continue;
+          }
+
+          // Lists
+          if (/^[-*]\s+/.test(trimmed)) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += `<li>${inline(trimmed.slice(2))}</li>`;
+            continue;
+          }
+          if (/^\d+\.\s+/.test(trimmed)) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += `<li>${inline(trimmed.replace(/^\d+\.\s+/, ''))}</li>`;
+            continue;
+          }
+
+          closeLists();
+          html += `<p>${inline(line)}</p>`;
+        }
+
+        closeLists();
+        closeTable();
+
+        return { html, codeBlocks };
+      }
+
+      // Modal helper
+      function openModal({ title, bodyHtml, confirmLabel = 'Confirmer', danger = false, onConfirm }) {
+        el('modalTitle').textContent = title;
+        el('modalBody').innerHTML = bodyHtml;
+        const btnOk = el('modalConfirm');
+        btnOk.textContent = confirmLabel;
+        btnOk.className = danger
+          ? 'px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white'
+          : 'px-3 py-1.5 rounded-lg bg-accent hover:bg-accentHover text-xs font-semibold text-white';
+
+        const overlay = el('modalOverlay');
+        overlay.classList.remove('hidden');
+
+        const close = () => {
+          overlay.classList.add('hidden');
+          btnOk.onclick = null;
+          el('modalCancel').onclick = null;
+        };
+        el('modalCancel').onclick = close;
+        btnOk.onclick = () => {
+          if (onConfirm() !== false) close();
+        };
+      }
+
+      // Rendering
+      function renderSidebar() {
+        const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+        el('countAll').textContent = db.artifacts.length;
+        el('countFav').textContent = db.artifacts.filter(a => a.favorite).length;
+        el('countRecent').textContent = db.artifacts.filter(a => a.updatedAt >= weekAgo).length;
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = state.nav === btn.dataset.nav;
+          btn.className = `nav-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${
+            active ? 'bg-accent/20 text-white border border-accent/40' : 'text-slate-300 hover:bg-white/5 border border-transparent'
+          }`;
+        });
+
+        // Folders tree
+        folderTree.innerHTML = '';
+        const renderFolderNode = (folder, depth = 0) => {
+          const kids = db.folders.filter(f => f.parentId === folder.id);
+          const allIds = getDescendantFolderIds(folder.id);
+          const count = db.artifacts.filter(a => allIds.includes(a.folderId)).length;
+          const active = state.nav === `folder:${folder.id}`;
+
+          const row = document.createElement('div');
+          row.className = `group flex items-center justify-between px-2 py-1.5 rounded-lg text-xs border transition cursor-pointer ${
+            active ? 'bg-accent/20 text-white border-accent/40' : 'text-slate-300 hover:bg-white/5 border-transparent'
+          }`;
+          row.style.paddingLeft = `${8 + depth * 14}px`;
+          row.dataset.folderId = folder.id;
+
+          row.innerHTML = `
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+              <button type="button" class="toggle-exp w-4 h-4 flex items-center justify-center text-slate-500 hover:text-white ${kids.length ? '' : 'invisible'}">
+                <svg class="w-3 h-3 transition-transform ${folder.expanded ? 'rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/></svg>
+              <span class="truncate">${escapeHtml(folder.name)}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] text-slate-500 group-hover:hidden">${count}</span>
+              <div class="hidden group-hover:flex items-center gap-0.5">
+                <button type="button" class="add-sub p-0.5 rounded hover:bg-white/15 text-slate-400 hover:text-white" title="Sous-dossier">+</button>
+                <button type="button" class="rename-f p-0.5 rounded hover:bg-white/15 text-slate-400 hover:text-white" title="Renommer">✎</button>
+                <button type="button" class="del-f p-0.5 rounded hover:bg-rose-500/20 text-slate-400 hover:text-rose-400" title="Supprimer">&times;</button>
+              </div>
+            </div>
+          `;
+
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.toggle-exp')) {
+              folder.expanded = !folder.expanded;
+              saveDB();
+              renderSidebar();
+              return;
+            }
+            if (e.target.closest('.add-sub')) {
+              e.stopPropagation();
+              promptCreateFolder(folder.id);
+              return;
+            }
+            if (e.target.closest('.rename-f')) {
+              e.stopPropagation();
+              promptRenameFolder(folder);
+              return;
+            }
+            if (e.target.closest('.del-f')) {
+              e.stopPropagation();
+              promptDeleteFolder(folder);
+              return;
+            }
+            state.nav = `folder:${folder.id}`;
+            closeMobileSidebar();
+            renderAll();
+          });
+
+          // Drag & drop artifact onto folder
+          row.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            row.classList.add('folder-drop-over');
+          });
+          row.addEventListener('dragleave', () => row.classList.remove('folder-drop-over'));
+          row.addEventListener('drop', (e) => {
+            e.preventDefault();
+            row.classList.remove('folder-drop-over');
+            const artId = e.dataTransfer.getData('text/artifact-id') || state.draggedArtifactId;
+            if (artId) {
+              const art = db.artifacts.find(a => a.id === artId);
+              if (art) {
+                art.folderId = folder.id;
+                art.updatedAt = Date.now();
+                saveDB();
+                toast(`Déplacé dans « ${folder.name} »`, 'success');
+                renderAll();
+              }
+            }
+          });
+
+          folderTree.appendChild(row);
+          if (folder.expanded) {
+            kids.forEach(k => renderFolderNode(k, depth + 1));
+          }
+        };
+
+        db.folders.filter(f => !f.parentId).forEach(f => renderFolderNode(f, 0));
+
+        // Type filter chips
+        typeFilters.innerHTML = '';
+        Object.entries(TYPE_META).forEach(([key, meta]) => {
+          const active = state.typeFilter === key;
+          const b = document.createElement('button');
+          b.className = `px-2 py-0.5 rounded-md text-[11px] border transition ${
+            active ? meta.badge : 'bg-panel border-border text-slate-400 hover:text-slate-200'
+          }`;
+          b.textContent = meta.label;
+          b.onclick = () => {
+            state.typeFilter = active ? null : key;
+            renderAll();
+          };
+          typeFilters.appendChild(b);
+        });
+
+        // Update folder select inside editor
+        editFolder.innerHTML = '<option value="">Sans dossier</option>' +
+          db.folders.map(f => `<option value="${f.id}">${f.parentId ? '↳ ' : ''}${escapeHtml(f.name)}</option>`).join('');
+      }
+
+      function getFilteredArtifacts() {
+        let list = [...db.artifacts];
+        const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+
+        if (state.nav === 'favorites') {
+          list = list.filter(a => a.favorite);
+          currentViewLabel.textContent = 'Favoris';
+        } else if (state.nav === 'recent') {
+          list = list.filter(a => a.updatedAt >= weekAgo);
+          currentViewLabel.textContent = 'Récents (7 derniers jours)';
+        } else if (state.nav.startsWith('folder:')) {
+          const fid = state.nav.slice(7);
+          const f = db.folders.find(x => x.id === fid);
+          const ids = getDescendantFolderIds(fid);
+          list = list.filter(a => ids.includes(a.folderId));
+          currentViewLabel.textContent = f ? `Dossier : ${f.name}` : 'Dossier';
+        } else {
+          currentViewLabel.textContent = 'Tous les artefacts';
+        }
+
+        if (state.typeFilter) {
+          list = list.filter(a => a.type === state.typeFilter);
+        }
+
+        const q = state.search.trim().toLowerCase();
+        if (q) {
+          list = list.filter(a =>
+            a.title.toLowerCase().includes(q) ||
+            a.content.toLowerCase().includes(q) ||
+            (a.tags || []).some(t => t.toLowerCase().includes(q))
+          );
+        }
+
+        if (state.sort === 'title') {
+          list.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+        } else if (state.sort === 'type') {
+          list.sort((a, b) => a.type.localeCompare(b.type));
+        } else {
+          list.sort((a, b) => b.updatedAt - a.updatedAt);
+        }
+
+        return list;
+      }
+
+      function renderList() {
+        const list = getFilteredArtifacts();
+        visibleCount.textContent = `${list.length}`;
+        artifactList.innerHTML = '';
+
+        if (!list.length) {
+          artifactList.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Aucun artefact trouvé.<br/>Glisse un fichier ici pour l'importer.</div>`;
+          return;
+        }
+
+        list.forEach(art => {
+          const meta = TYPE_META[art.type] || TYPE_META.text;
+          const active = art.id === state.selectedId;
+          const snippet = (art.content || '').replace(/[#*`>]/g, '').trim().slice(0, 90);
+
+          const card = document.createElement('div');
+          card.draggable = true;
+          card.className = `p-2.5 rounded-xl border transition cursor-pointer ${
+            active
+              ? 'bg-panel border-accent/60 shadow-lg shadow-violet-950/30'
+              : 'bg-surface/70 border-border hover:border-slate-600/70 hover:bg-panel/80'
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <h4 class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(art.title || 'Sans titre')}</h4>
+              <button type="button" class="card-fav text-xs shrink-0 ${art.favorite ? 'text-amber-400' : 'text-slate-600 hover:text-slate-300'}" title="Favori">
+                ${art.favorite ? '★' : '☆'}
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 line-clamp-2 mb-2">${escapeHtml(snippet || 'Vide')}</p>
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1 flex-wrap min-w-0">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ${meta.badge}">${meta.label}</span>
+                ${(art.tags || []).slice(0, 2).map(t => `<span class="px-1.5 py-0.5 rounded text-[10px] bg-white/5 text-slate-400 truncate max-w-[70px]">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+              <span class="text-[10px] text-slate-500 shrink-0">${formatRelTime(art.updatedAt)}</span>
+            </div>
+          `;
+
+          card.addEventListener('dragstart', (e) => {
+            state.draggedArtifactId = art.id;
+            e.dataTransfer.setData('text/artifact-id', art.id);
+          });
+          card.addEventListener('dragend', () => { state.draggedArtifactId = null; });
+
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.card-fav')) {
+              e.stopPropagation();
+              art.favorite = !art.favorite;
+              saveDB();
+              renderAll();
+              return;
+            }
+            state.selectedId = art.id;
+            showEditorMobile();
+            renderList();
+            renderEditor();
+          });
+
+          artifactList.appendChild(card);
+        });
+      }
+
+      function renderEditor() {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) {
+          emptyState.classList.remove('hidden');
+          editorContainer.classList.add('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+        editorContainer.classList.remove('hidden');
+
+        editTitle.value = art.title;
+        editFolder.value = art.folderId || '';
+        editType.value = art.type;
+        editContent.value = art.content;
+
+        favIcon.setAttribute('fill', art.favorite ? '#fbbf24' : 'none');
+        favIcon.classList.toggle('text-amber-400', art.favorite);
+
+        // Tags
+        tagsContainer.innerHTML = '';
+        (art.tags || []).forEach(tag => {
+          const span = document.createElement('span');
+          span.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-500/30 text-[10px] text-violet-200';
+          span.innerHTML = `#${escapeHtml(tag)} <button type="button" class="hover:text-white">&times;</button>`;
+          span.querySelector('button').onclick = () => {
+            art.tags = art.tags.filter(t => t !== tag);
+            art.updatedAt = Date.now();
+            saveDB();
+            renderEditor();
+            renderList();
+          };
+          tagsContainer.appendChild(span);
+        });
+
+        applyViewMode();
+        renderPreview();
+        updateStatusMeta(art);
+      }
+
+      function applyViewMode() {
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          const active = btn.dataset.mode === state.viewMode;
+          btn.className = `mode-btn ${btn.dataset.mode === 'split' ? 'hidden sm:inline-block' : ''} px-2 py-1 rounded-md text-[11px] font-medium transition ${
+            active ? 'bg-accent text-white' : 'text-slate-400 hover:text-white'
+          }`;
+        });
+
+        if (state.viewMode === 'edit') {
+          editorPane.classList.remove('hidden');
+          previewPane.classList.add('hidden');
+        } else if (state.viewMode === 'preview') {
+          editorPane.classList.add('hidden');
+          previewPane.classList.remove('hidden');
+        } else {
+          editorPane.classList.remove('hidden');
+          previewPane.classList.remove('hidden');
+        }
+      }
+
+      function renderPreview() {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+
+        if (art.type === 'markdown') {
+          const { html, codeBlocks } = renderMarkdown(art.content || '');
+          previewContent.className = 'md-preview max-w-4xl mx-auto';
+          previewContent.innerHTML = html || '<p class="text-slate-500">Aucun contenu à prévisualiser.</p>';
+          previewContent.querySelectorAll('.copy-code-btn').forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.codeIdx);
+              if (codeBlocks[idx]) copyText(codeBlocks[idx].code, 'Bloc de code copié');
+            };
+          });
+        } else if (art.type === 'html') {
+          previewContent.className = 'h-full w-full';
+          previewContent.innerHTML = `<iframe sandbox="allow-scripts" class="w-full h-[65vh] rounded-xl border border-border bg-white"></iframe>`;
+          previewContent.querySelector('iframe').srcdoc = art.content || '';
+        } else {
+          previewContent.className = 'max-w-4xl mx-auto';
+          previewContent.innerHTML = `<pre class="p-4 rounded-xl bg-[#0d0f15] border border-border font-mono text-[12.5px] leading-relaxed overflow-x-auto text-slate-200">${highlightCode(art.content || '', art.type)}</pre>`;
+        }
+      }
+
+      function updateStatusMeta(art) {
+        const len = (art.content || '').length;
+        const lines = (art.content || '').split('\n').length;
+        statusMeta.textContent = `${len} car. • ${lines} ligne${lines > 1 ? 's' : ''}`;
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderList();
+        renderEditor();
+      }
+
+      // Folder actions
+      function promptCreateFolder(parentId = null) {
+        openModal({
+          title: parentId ? 'Nouveau sous-dossier' : 'Nouveau dossier',
+          bodyHtml: `<input id="modalFolderName" type="text" placeholder="Nom du dossier..." class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-slate-100 focus:outline-none focus:border-accent" />`,
+          confirmLabel: 'Créer',
+          onConfirm: () => {
+            const name = el('modalFolderName').value.trim();
+            if (!name) return false;
+            db.folders.push({ id: uid('f'), name, parentId, expanded: true });
+            saveDB();
+            toast(`Dossier « ${name} » créé`, 'success');
+            renderAll();
+          }
+        });
+        setTimeout(() => el('modalFolderName')?.focus(), 50);
+      }
+
+      function promptRenameFolder(folder) {
+        openModal({
+          title: 'Renommer le dossier',
+          bodyHtml: `<input id="modalFolderName" type="text" value="${escapeHtml(folder.name)}" class="w-full px-3 py-2 rounded-lg bg-bg border border-border text-slate-100 focus:outline-none focus:border-accent" />`,
+          confirmLabel: 'Enregistrer',
+          onConfirm: () => {
+            const name = el('modalFolderName').value.trim();
+            if (!name) return false;
+            folder.name = name;
+            saveDB();
+            toast('Dossier renommé', 'success');
+            renderAll();
+          }
+        });
+        setTimeout(() => el('modalFolderName')?.focus(), 50);
+      }
+
+      function promptDeleteFolder(folder) {
+        openModal({
+          title: 'Supprimer le dossier ?',
+          bodyHtml: `<p>Le dossier <strong>${escapeHtml(folder.name)}</strong> et ses sous-dossiers seront supprimés. Les artefacts à l'intérieur seront conservés dans « Sans dossier ».</p>`,
+          confirmLabel: 'Supprimer',
+          danger: true,
+          onConfirm: () => {
+            const toRemove = getDescendantFolderIds(folder.id);
+            db.folders = db.folders.filter(f => !toRemove.includes(f.id));
+            db.artifacts.forEach(a => {
+              if (toRemove.includes(a.folderId)) a.folderId = null;
+            });
+            if (state.nav.startsWith('folder:') && toRemove.includes(state.nav.slice(7))) {
+              state.nav = 'all';
+            }
+            saveDB();
+            toast('Dossier supprimé', 'info');
+            renderAll();
+          }
+        });
+      }
+
+      // Artifact actions
+      function createArtifact(overrides = {}) {
+        const defaultFolderId = state.nav.startsWith('folder:') ? state.nav.slice(7) : (db.folders[0]?.id || null);
+        const art = {
+          id: uid('a'),
+          title: overrides.title || 'Nouvel artefact',
+          folderId: overrides.folderId !== undefined ? overrides.folderId : defaultFolderId,
+          type: overrides.type || 'markdown',
+          tags: overrides.tags || [],
+          favorite: false,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          content: overrides.content || '# Nouvel artefact\n\nColle ici le contenu généré par Claude...'
+        };
+        db.artifacts.unshift(art);
+        state.selectedId = art.id;
+        saveDB();
+        showEditorMobile();
+        renderAll();
+        toast('Artefact créé', 'success');
+      }
+
+      function importFiles(files) {
+        Array.from(files).forEach(file => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const type = detectTypeFromFilename(file.name);
+            createArtifact({
+              title: file.name,
+              type,
+              tags: ['importé'],
+              content: String(reader.result || '')
+            });
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      // Mobile view helpers
+      function showEditorMobile() {
+        if (window.innerWidth < 768) {
+          listColumn.classList.add('hidden');
+          editorColumn.classList.remove('hidden');
+          editorColumn.classList.add('flex');
+        }
+      }
+      function showListMobile() {
+        if (window.innerWidth < 768) {
+          editorColumn.classList.add('hidden');
+          editorColumn.classList.remove('flex');
+          listColumn.classList.remove('hidden');
+        }
+      }
+      function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      }
+
+      // Event bindings
+      el('btnToggleSidebar').onclick = () => {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      };
+      el('btnCloseSidebar').onclick = closeMobileSidebar;
+      sidebarBackdrop.onclick = closeMobileSidebar;
+      el('btnBackToList').onclick = showListMobile;
+
+      el('btnAddFolder').onclick = () => promptCreateFolder(null);
+      el('btnNewArtifactTop').onclick = () => createArtifact();
+      el('btnEmptyNew').onclick = () => createArtifact();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.nav = btn.dataset.nav;
+          closeMobileSidebar();
+          renderAll();
+        };
+      });
+
+      searchInput.oninput = (e) => {
+        state.search = e.target.value;
+        renderList();
+      };
+      sortSelect.onchange = (e) => {
+        state.sort = e.target.value;
+        renderList();
+      };
+
+      el('inputImportFiles').onchange = (e) => {
+        if (e.target.files?.length) importFiles(e.target.files);
+        e.target.value = '';
+      };
+
+      // Editor live updates
+      let saveTimer = null;
+      const touchSave = () => {
+        statusSaved.textContent = 'Enregistrement...';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          saveDB();
+          statusSaved.textContent = 'Enregistré automatiquement';
+          renderList();
+          renderSidebar();
+        }, 250);
+      };
+
+      editTitle.oninput = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+        art.title = editTitle.value;
+        art.updatedAt = Date.now();
+        touchSave();
+      };
+
+      editFolder.onchange = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+        art.folderId = editFolder.value || null;
+        art.updatedAt = Date.now();
+        saveDB();
+        renderAll();
+        toast('Dossier mis à jour', 'info');
+      };
+
+      editType.onchange = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+        art.type = editType.value;
+        art.updatedAt = Date.now();
+        saveDB();
+        renderPreview();
+        renderList();
+      };
+
+      editContent.oninput = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+        art.content = editContent.value;
+        art.updatedAt = Date.now();
+        updateStatusMeta(art);
+        if (state.viewMode !== 'edit') renderPreview();
+        touchSave();
+      };
+
+      tagInput.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          const val = tagInput.value.replace(/[,#]/g, '').trim().toLowerCase();
+          const art = db.artifacts.find(a => a.id === state.selectedId);
+          if (val && art) {
+            art.tags = art.tags || [];
+            if (!art.tags.includes(val)) {
+              art.tags.push(val);
+              art.updatedAt = Date.now();
+              saveDB();
+              renderEditor();
+              renderList();
+            }
+          }
+          tagInput.value = '';
+        }
+      };
+
+      el('btnToggleFav').onclick = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+        art.favorite = !art.favorite;
+        saveDB();
+        renderAll();
+      };
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.viewMode = btn.dataset.mode;
+          applyViewMode();
+          renderPreview();
+        };
+      });
+
+      el('btnCopy').onclick = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (art) copyText(art.content, 'Contenu copié');
+      };
+
+      el('btnDownload').onclick = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+        const meta = TYPE_META[art.type] || TYPE_META.text;
+        const safeName = (art.title || 'artefact').replace(/[^a-z0-9._-]+/gi, '_');
+        const fname = safeName.includes('.') ? safeName : `${safeName}.${meta.ext}`;
+        const blob = new Blob([art.content || ''], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fname;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast(`Téléchargé : ${fname}`, 'success');
+      };
+
+      el('btnDuplicate').onclick = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+        createArtifact({
+          title: `${art.title} (copie)`,
+          folderId: art.folderId,
+          type: art.type,
+          tags: [...(art.tags || [])],
+          content: art.content
+        });
+      };
+
+      el('btnDelete').onclick = () => {
+        const art = db.artifacts.find(a => a.id === state.selectedId);
+        if (!art) return;
+        openModal({
+          title: 'Supprimer cet artefact ?',
+          bodyHtml: `<p>Supprimer définitivement <strong>${escapeHtml(art.title)}</strong> ?</p>`,
+          confirmLabel: 'Supprimer',
+          danger: true,
+          onConfirm: () => {
+            db.artifacts = db.artifacts.filter(a => a.id !== art.id);
+            state.selectedId = db.artifacts[0]?.id || null;
+            saveDB();
+            toast('Artefact supprimé', 'info');
+            renderAll();
+          }
+        });
+      };
+
+      // Full DB Backup / Restore
+      el('btnExportDB').onclick = () => {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vault_claude_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Sauvegarde JSON exportée', 'success');
+      };
+
+      el('inputRestoreDB').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed.folders) || !Array.isArray(parsed.artifacts)) {
+              throw new Error('Format invalide');
+            }
+            db = parsed;
+            state.selectedId = db.artifacts[0]?.id || null;
+            saveDB();
+            renderAll();
+            toast('Base restaurée avec succès', 'success');
+          } catch (err) {
+            toast('Fichier JSON invalide', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      // Drag & drop files from computer
+      const workspace = el('workspace');
+      workspace.addEventListener('dragover', (e) => {
+        if (e.dataTransfer?.types?.includes('Files')) {
+          e.preventDefault();
+          workspace.classList.add('drop-active');
+        }
+      });
+      workspace.addEventListener('dragleave', (e) => {
+        if (e.target === workspace) workspace.classList.remove('drop-active');
+      });
+      workspace.addEventListener('drop', (e) => {
+        workspace.classList.remove('drop-active');
+        if (e.dataTransfer?.files?.length) {
+          e.preventDefault();
+          importFiles(e.dataTransfer.files);
+        }
+      });
+
+      // Responsive window resize fix
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768) {
+          listColumn.classList.remove('hidden');
+          editorColumn.classList.remove('hidden');
+          editorColumn.classList.add('flex');
+        }
+      });
+
+      // Initial render
+      saveDB();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
